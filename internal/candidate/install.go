@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/k0kubun/go-ansi"
+	"github.com/InuSDK/InuSDK/internal/ui"
 	"github.com/schollz/progressbar/v3"
 	"github.com/spf13/viper"
 	"github.com/ulikunitz/xz"
@@ -82,28 +82,7 @@ func download(url, destination string) error {
 	}
 	defer _file.Close()
 
-	bar := progressbar.NewOptions64(
-		resp.ContentLength,
-		progressbar.OptionSetWriter(ansi.NewAnsiStdout()),
-		progressbar.OptionSetDescription("   Downloading"),
-		progressbar.OptionShowBytes(true),
-		progressbar.OptionSetWidth(40),
-		progressbar.OptionShowCount(),
-		progressbar.OptionSetWriter(os.Stderr),
-		progressbar.OptionEnableColorCodes(true),
-		progressbar.OptionSetRenderBlankState(true),
-		progressbar.OptionOnCompletion(func() {
-			fmt.Fprintln(os.Stderr)
-		}),
-		progressbar.OptionSetTheme(progressbar.Theme{
-			Saucer:        "[magenta]=[reset]",
-			SaucerHead:    "[green]#[reset]",
-			SaucerPadding: " ",
-			BarStart:      "{",
-			BarEnd:        "}",
-		}),
-	)
-
+	bar := ui.NewDownloadBar(resp.ContentLength)
 	_, err = io.Copy(io.MultiWriter(_file, bar), resp.Body)
 	return err
 }
@@ -145,15 +124,7 @@ func resolveExt(url string) string {
 }
 
 func extract(src, destination string) error {
-	bar := progressbar.NewOptions(
-		-1,
-		progressbar.OptionSetDescription("   Extracting "),
-		progressbar.OptionSpinnerType(14),
-		progressbar.OptionOnCompletion(func() {
-			fmt.Println()
-		}),
-	)
-
+	bar := ui.NewSpinner("   Extracting ")
 	bar.Add(1)
 	defer bar.Finish()
 

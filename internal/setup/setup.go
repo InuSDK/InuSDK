@@ -44,7 +44,7 @@ func Run(isReset bool) error {
 		if oldBaseDir != "" && answer == "y" {
 			fmt.Printf("Current base directory: %s\n\n", oldBaseDir)
 			fmt.Println("Want to keep the files [1] or delete them [2]? Recommended [2] for clean state")
-			fmt.Println("(Default 1): ")
+			fmt.Println("(Default, [1]): ")
 
 			sdkChoice, _ := reader.ReadString('\n')
 			sdkChoice = strings.TrimSpace(sdkChoice)
@@ -113,7 +113,7 @@ func Run(isReset bool) error {
 	fmt.Println("\nWelcome to InuSDK")
 	fmt.Print("Let's get your set up\n")
 
-	// First, we going to resolve the candiate paths.
+	// First, we are going to resolve the candidate paths.
 	home, err := os.UserHomeDir()
 
 	if err != nil {
