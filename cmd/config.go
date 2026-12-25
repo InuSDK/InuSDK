@@ -6,6 +6,9 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -25,27 +28,42 @@ var configSetCmd = &cobra.Command{
 		key := args[0]
 		value := args[1]
 
-		// parsed, err :=
+		parsed, err := parsePreferences(key, value)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %s\n", err)
+			os.Exit(1)
+		}
 
-		viper.Set("preferences."+key, value)
+		viper.Set("preferences."+key, parsed)
 		if err := viper.WriteConfig(); err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %s\n", err)
 			os.Exit(1)
 		}
 		viper.WriteConfig()
 
-		fmt.Printf("[Success] %s = %s", key, value)
+		fmt.Printf("[Success] %s = %s", key, parsed)
 	},
 }
 
 var validThemes = []string{"default", "mono", "minimal"}
 
-// Need to finish the function parsing
-// func parsePreferences(key, value string) (any, error) {
-// 	switch key {
-//
-// 	}
-// }
+func parsePreferences(key, value string) (any, error) {
+	switch key {
+	case "theme":
+		if !slices.Contains(validThemes, value) {
+			return nil, fmt.Errorf("Invalid theme %q, choose one of: %s", value, strings.Join(validThemes, ", "))
+		}
+		return value, nil
+	case "quiet", "no_emoji", "auto_confirm":
+		b, err := strconv.ParseBool(value)
+		if err != nil {
+			return nil, fmt.Errorf("%s must be true or false", key)
+		}
+		return b, nil
+	default:
+		return nil, fmt.Errorf("Unknown preferences %q", key)
+	}
+}
 
 func init() {
 	rootCmd.AddCommand(configCmd)
